@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>SUB B.Pharm CGPA Calculator</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#182334;--muted:#64748b;--line:#e2e8f0;--brand:#176b58;--brand2:#0f4d40;--soft:#e8f5f0;--warn:#fff7e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#101827,#174f46);color:#fff;padding:30px 18px 26px}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800;color:#a7e3d0}
+h1{font-size:clamp(25px,4vw,38px);margin:7px 0 4px;line-height:1.15}.sub{color:#d2e7e1;margin:0}
+main{padding:22px 0 48px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-1px}
+.stat,.panel,.semester{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 20px #0f172a08}
+.stat{padding:16px}.stat small{display:block;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:28px;letter-spacing:-.04em;margin-top:3px}.stat em{font-style:normal;font-size:12px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 14px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:10px;font-weight:700;cursor:pointer}button.primary{background:var(--brand);border-color:var(--brand);color:#fff}button:hover{filter:brightness(.97)}
+.semesters{display:grid;gap:12px}.semester{overflow:hidden}.sem-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer}.sem-title{font-weight:800;font-size:16px}.sem-meta{font-size:12px;color:var(--muted);margin-top:2px}.sem-result{display:flex;align-items:center;gap:15px;text-align:right}.gpa{font-size:21px;font-weight:850;color:var(--brand);font-variant-numeric:tabular-nums}.status{font-size:11px;color:var(--muted)}.chev{color:var(--muted);font-size:18px;margin-left:4px}.sem-body{border-top:1px solid var(--line);padding:0 14px 14px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:610px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:11px 8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-bottom:1px solid #edf1f5;font-size:13px}tr:last-child td{border-bottom:0}.course{font-weight:650}.code{display:block;color:var(--muted);font-size:11px;font-weight:500}.credit{font-variant-numeric:tabular-nums;color:#475569}
+input[type=number]{width:82px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-variant-numeric:tabular-nums}input:focus,select:focus{outline:2px solid #9bd8c5;border-color:var(--brand)}select{padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit}.grade{font-weight:800}.grade.fail{color:#b91c1c}.grade.pass{color:var(--brand)}
+.note{background:var(--soft);border:1px solid #cce8dc;border-radius:12px;padding:12px 14px;color:#205746;font-size:13px;margin:16px 0}
+.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}.empty{color:var(--muted);font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:24px}.sem-head{align-items:flex-start}.sem-result{gap:8px}.sem-meta{max-width:190px}.wrap{padding:0 12px}}
+@media print{body{background:white}.actions,.note{display:none}header{background:white;color:#111;padding:10px 0}.sub,.eyebrow{color:#333}.stat,.panel,.semester{box-shadow:none;break-inside:avoid}.sem-body{display:block!important}.sem-head{cursor:default}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">State University of Bangladesh</div><h1>B.Pharm CGPA Calculator</h1><p class="sub">Eight-semester academic tracker · 164 credits · Grading scale out of 4.00</p></div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><small>Overall CGPA</small><strong id="overall">—</strong><em id="overallHint">Enter completed course marks</em></div>
+ <div class="stat"><small>Completed credits</small><strong id="doneCredits">0</strong><em>of 164 total credits</em></div>
+ <div class="stat"><small>Completed semesters</small><strong id="doneSemesters">0/8</strong><em>At least one result entered</em></div>
+ <div class="stat"><small>Remaining credits</small><strong id="remaining">164</strong><em>Based on entered results</em></div>
+</section>
+<div class="note"><b>How to use:</b> Enter marks from 0–100 for each course, or choose “Incomplete (I)”. Leave courses blank if you do not have results yet. Results are saved automatically in this browser. CGPA is credit-weighted. For a retake or improvement, enter the new result for that course; it replaces the previous result (latest result only).</div>
+<div class="toolbar"><h2>Semester results</h2><div class="actions"><button id="expand">Expand all</button><button id="collapse">Collapse all</button><button id="print">Print</button><button id="reset" class="primary">Reset all</button></div></div>
+<div id="semesters" class="semesters"></div>
+<div class="footer">SUB B.Pharm · Course structure and grading scale entered from the information supplied by the student. Verify official results against the university transcript.</div>
+</main>
+<script>
+const semesters = [
+{title:"Year 1 · Semester I",courses:[
+["PHR0916 111","Introduction to Pharmacy",1.5],["PHR0916 112","Pharmaceutical Inorganic Chemistry-I",3],["PHR0916 113","Pharmacognosy & Natural Product Chemistry-I",3],["PHR0916 113L","Pharmacognosy & Natural Product Chemistry-I Lab",1],["PHR0916 114","Computer Applications in Pharmacy",3],["PHR0916 115","Developing English Skills, Reading & Writing Strategies",3],["PHR0916 116","Introduction to Social Science & Bangladesh Studies",3],["PHR0916 117","Basic Mathematics",1.5]]},
+{title:"Year 1 · Semester II",courses:[
+["PHR0916 121","Pharmaceutical Organic Chemistry-I",3],["PHR0916 121L","Pharmaceutical Organic Chemistry Lab",1],["PHR0916 122","Pharmaceutical Inorganic Chemistry-II",3],["PHR0916 122L","Pharmaceutical Inorganic Chemistry Lab",1],["PHR0916 123","Pharmacognosy & Natural Product Chemistry-II",3],["PHR0916 123L","Pharmacognosy & Natural Product Chemistry-II Lab",1],["PHR0916 124","Human Physiology-I",3],["PHR0916 124L","Human Physiology-I Lab",1],["PHR0916 125","Basic Anatomy & Histology",1.5],["PHR0916 127","Oral Assessment-I",1]]},
+{title:"Year 2 · Semester I",courses:[
+["PHR0916 211","Pharmaceutical Organic Chemistry-II",3],["PHR0916 212","Pharmaceutical Physical Chemistry-I",3],["PHR0916 212L","Pharmaceutical Physical Chemistry-I Lab",1],["PHR0916 213","Pharmaceutical Microbiology-I",3],["PHR0916 213L","Pharmaceutical Microbiology Lab",1],["PHR0916 214","Human Physiology-II",3],["PHR0916 214L","Human Physiology-II Lab",1],["PHR0916 215","Basic Pathology",3],["PHR0916 216","Biochemistry & Molecular Biology",3]]},
+{title:"Year 2 · Semester II",courses:[
+["PHR0916 221","Medicinal Chemistry & Drug Discovery-I",3],["PHR0916 221L","Medicinal Chemistry & Drug Discovery-I Lab",1],["PHR0916 222","Pharmaceutical Physical Chemistry-II",3],["PHR0916 222L","Pharmaceutical Physical Chemistry-II Lab",1],["PHR0916 223","Pharmaceutical Microbiology-II",1.5],["PHR0916 224","Pharmacology & Therapeutics-I",3],["PHR0916 224L","Pharmacology & Therapeutics-I Lab",1],["PHR0916 225","Basic Pharmaceutics",3],["PHR0916 226","Pharmaceutical Engineering-I",3],["PHR0916 227","Oral Assessment-II",1]]},
+{title:"Year 3 · Semester I",courses:[
+["PHR0916 311","Medicinal Chemistry & Drug Discovery-II",3],["PHR0916 311L","Medicinal Chemistry & Drug Discovery-II Lab",1],["PHR0916 312","Pharmaceutical Analysis-I",3],["PHR0916 313","Functional Foods, Nutraceuticals & Herbal Medicines",3],["PHR0916 314","Pharmacology & Therapeutics-II",3],["PHR0916 314L","Pharmacology & Therapeutics-II Lab",1],["PHR0916 315","Pharmaceutical Technology-I",3],["PHR0916 315L","Pharmaceutical Technology-I Lab",1],["PHR0916 316","Pharmaceutical Engineering-II",1.5],["PHR0916 317","Veterinary Pharmacy",1.5]]},
+{title:"Year 3 · Semester II",courses:[
+["PHR0916 321","Advanced Medicinal Chemistry",3],["PHR0916 322","Pharmaceutical Analysis-II",3],["PHR0916 322L","Pharmaceutical Analysis Lab",1],["PHR0916 323","Pharmaceutical Biotechnology",3],["PHR0916 323L","Pharmaceutical Biotechnology Lab",1],["PHR0916 324","Pharmacology & Therapeutics-III",3],["PHR0916 325","Pharmaceutical Technology-II",3],["PHR0916 325L","Pharmaceutical Technology-II Lab",1],["PHR0916 326","Biopharmaceutics & Pharmacokinetics-I",3],["PHR0916 327","Oral Assessment-III",1]]},
+{title:"Year 4 · Semester I",courses:[
+["PHR0916 411","Pharmaceutical Management",3],["PHR0916 412","Advanced Pharmaceutical Analysis",3],["PHR0916 412L","Advanced Pharmaceutical Analysis Lab",1],["PHR0916 413","Clinical Pharmacy & Toxicology",1.5],["PHR0916 414","Hospital & Community Pharmacy",3],["PHR0916 415","Pharmaceutical Technology-III",3],["PHR0916 415L","Pharmaceutical Technology-III Lab",1],["PHR0916 416","Biopharmaceutics & Pharmacokinetics-II",3],["PHR0916 416L","Biopharmaceutics & Pharmacokinetics Lab",1],["PHR0916 417","Project (Part-I)",1]]},
+{title:"Year 4 · Semester II",courses:[
+["PHR0916 420","Biostatistics",1.5],["PHR0916 421","Pharmaceutical Marketing",3],["PHR0916 422","Quality Control & Analytical Method Validation",3],["PHR0916 422L","Quality Control & Analytical Method Validation Lab",1],["PHR0916 423","Pharmaceutical Regulatory Affairs",3],["PHR0916 424","Cosmetology",3],["PHR0916 424L","Cosmetology Lab",1],["PHR0916 425","Pharmacoeconomics",1.5],["PHR0916 426","Project (Part-II)",2],["PHR0916 427","In-plant Training / Hospital Residency",1.5],["PHR0916 428","Oral Assessment-IV",1]]}
+];
+const gradeRows=[["A+",4],["A",3.75],["A-",3.5],["B+",3.25],["B",3],["B-",2.75],["C+",2.5],["C",2.25],["D",2],["F",0]];
+const key=(s,c)=>`subbpharm_${s}_${c}`;
+function gradeFor(mark){if(mark>=80)return ["A+",4];if(mark>=75)return ["A",3.75];if(mark>=70)return ["A-",3.5];if(mark>=65)return ["B+",3.25];if(mark>=60)return ["B",3];if(mark>=55)return ["B-",2.75];if(mark>=50)return ["C+",2.5];if(mark>=45)return ["C",2.25];if(mark>=40)return ["D",2];return ["F",0]}
+function read(s,c){try{let v=JSON.parse(localStorage.getItem(key(s,c))||"null");if(v && !v.mode) v={mode:"m",mark:v.mark??""};return v}catch{return null}}
+function save(s,c,v){localStorage.setItem(key(s,c),JSON.stringify(v));update()}
+function fmt(n){return Number.isFinite(n)?n.toFixed(2):"—"}
+function resultOf(v){if(!v)return null;if(v.mode==="i")return ["I",0];if(v.mode==="g"){let r=gradeRows.find(x=>x[0]===v.grade);return r?[r[0],r[1]]:null}if(v.mark!==""&&v.mark!==null&&Number.isFinite(Number(v.mark)))return gradeFor(Number(v.mark));return null}
+function calc(list,s){let qp=0,cr=0,entered=0;list.forEach((course,i)=>{let r=resultOf(read(s,i));if(r){qp+=course[2]*r[1];cr+=course[2];entered++}});return {gpa:cr?qp/cr:null,credits:cr,entered}}
+function inputCell(s,i,c,v){let mode=v?.mode||"m";if(mode==="g"){return `<select aria-label="Letter grade for ${c[1]}" data-value-s="${s}" data-value-c="${i}" class="value-select">${'<option value="">Choose</option>'+gradeRows.map(g=>`<option value="${g[0]}" ${v.grade===g[0]?"selected":""}>${g[0]} (${g[1].toFixed(2)})</option>`).join("")}</select>`}if(mode==="i")return `<span class="empty">Incomplete</span>`;return `<input aria-label="Marks for ${c[1]}" type="number" min="0" max="100" step="0.01" data-value-s="${s}" data-value-c="${i}" value="${v?.mark??""}" placeholder="0–100">`}
+function render(){const root=document.getElementById("semesters");root.innerHTML="";semesters.forEach((sem,s)=>{let total=sem.courses.reduce((a,c)=>a+c[2],0);let card=document.createElement("section");card.className="semester";let result=calc(sem.courses,s);card.innerHTML=`<div class="sem-head"><div><div class="sem-title">${sem.title}</div><div class="sem-meta">${sem.courses.length} courses · ${total.toFixed(1)} credits</div></div><div class="sem-result"><div><div class="gpa" id="gpa${s}">${fmt(result.gpa)}</div><div class="status" id="status${s}">${result.entered?result.credits.toFixed(1)+" credits graded":"No results entered"}</div></div><span class="chev">⌄</span></div></div><div class="sem-body"><div class="table-wrap"><table><thead><tr><th>Course</th><th>Credit</th><th>Input type</th><th>Result</th><th>Grade point</th></tr></thead><tbody>${sem.courses.map((c,i)=>{let v=read(s,i),r=resultOf(v),mode=v?.mode||"m";return `<tr><td class="course">${c[1]}<span class="code">${c[0]}</span></td><td class="credit">${c[2].toFixed(1)}</td><td><select aria-label="Input type for ${c[1]}" data-mode-s="${s}" data-mode-c="${i}"><option value="m" ${mode==="m"?"selected":""}>Marks (%)</option><option value="g" ${mode==="g"?"selected":""}>Letter grade</option><option value="i" ${mode==="i"?"selected":""}>Incomplete (I)</option></select></td><td id="value${s}_${i}">${inputCell(s,i,c,v)}</td><td class="grade ${r?(r[1]===0?"fail":"pass"):""}" id="grade${s}_${i}">${r?r[0]+" · "+r[1].toFixed(2):"—"}</td></tr>`}).join("")}</tbody></table></div></div>`;root.appendChild(card);
+card.querySelector(".sem-head").addEventListener("click",()=>{let body=card.querySelector(".sem-body");body.hidden=!body.hidden;card.querySelector(".chev").textContent=body.hidden?"›":"⌄"});
+card.querySelectorAll("select[data-mode-s]").forEach(el=>el.addEventListener("change",e=>{let c=Number(e.target.dataset.modeC),mode=e.target.value,old=read(s,c)||{};let v=mode==="m"?{mode,mark:""}:mode==="g"?{mode,grade:""}:{mode};save(s,c,v);render()}));
+card.querySelectorAll("input[data-value-s]").forEach(el=>el.addEventListener("change",e=>{let c=Number(e.target.dataset.valueC),val=e.target.value;if(val!==""&&(Number(val)<0||Number(val)>100)){alert("Marks must be between 0 and 100.");e.target.value="";val=""}save(s,c,{mode:"m",mark:val});refreshRow(s,c)}));
+card.querySelectorAll("select[data-value-s]").forEach(el=>el.addEventListener("change",e=>{let c=Number(e.target.dataset.valueC);save(s,c,{mode:"g",grade:e.target.value});refreshRow(s,c)}));
+});update()}
+function refreshRow(s,c){let v=read(s,c),r=resultOf(v),grade=document.getElementById(`grade${s}_${c}`),cell=document.getElementById(`value${s}_${c}`),course=semesters[s].courses[c];if(cell)cell.innerHTML=inputCell(s,c,course,v);if(grade){grade.textContent=r?r[0]+" · "+r[1].toFixed(2):"—";grade.className="grade "+(r?(r[1]===0?"fail":"pass"):"")}let newInput=cell?.querySelector("input");if(newInput)newInput.addEventListener("change",e=>{let val=e.target.value;if(val!==""&&(Number(val)<0||Number(val)>100)){alert("Marks must be between 0 and 100.");e.target.value="";val=""}save(s,c,{mode:"m",mark:val});refreshRow(s,c)});let newSelect=cell?.querySelector("select");if(newSelect)newSelect.addEventListener("change",e=>{save(s,c,{mode:"g",grade:e.target.value});refreshRow(s,c)});update()}
+function update(){let qp=0,credits=0,done=0;semesters.forEach((sem,s)=>{let r=calc(sem.courses,s);if(r.entered)done++;qp+=r.gpa===null?0:r.gpa*r.credits;credits+=r.credits;let g=document.getElementById("gpa"+s),st=document.getElementById("status"+s);if(g)g.textContent=fmt(r.gpa);if(st)st.textContent=r.entered?r.credits.toFixed(1)+" credits graded":"No results entered"});document.getElementById("overall").textContent=credits?fmt(qp/credits):"—";document.getElementById("overallHint").textContent=credits?"Calculated from "+credits.toFixed(1)+" graded credits":"Enter completed course marks";document.getElementById("doneCredits").textContent=credits.toFixed(1);document.getElementById("doneSemesters").textContent=done+"/8";document.getElementById("remaining").textContent=Math.max(0,164-credits).toFixed(1)}
+document.getElementById("expand").onclick=()=>document.querySelectorAll(".sem-body").forEach(x=>x.hidden=false);
+document.getElementById("collapse").onclick=()=>document.querySelectorAll(".sem-body").forEach(x=>x.hidden=true);
+document.getElementById("print").onclick=()=>{document.querySelectorAll(".sem-body").forEach(x=>x.hidden=false);window.print()};
+document.getElementById("reset").onclick=()=>{if(confirm("Delete all saved marks and results from this browser?")){Object.keys(localStorage).filter(k=>k.startsWith("subbpharm_")).forEach(k=>localStorage.removeItem(k));render()}};
+render();
+</script>
+</body></html>
